@@ -1,63 +1,717 @@
-import { useRef, useState } from 'react'
-import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
-import { ArrowDown, ArrowRight, ArrowUpRight, AudioLines, CalendarDays, Check, ChevronRight, Command, Heart, Menu, Mic, Search, Sparkles, X } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  Apple,
+  AudioLines,
+  CalendarDays,
+  Check,
+  Heart,
+  MessageCircle,
+  Play,
+  Search,
+  Sparkles,
+  Zap,
+} from "lucide-react";
+import {
+  AnimatePresence,
+  MotionConfig,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  type MotionStyle,
+  type Variants,
+} from "framer-motion";
 
-const moments = [
-  { id: 'capture', n: '01', eyebrow: 'A second brain, with a soft side', title: 'Say it once.\nIt’s kept.', copy: 'A thought on the walk home. A name you don’t want to forget. Just say it out loud — Keepsake takes it from there.', label: 'CAPTURE A MOMENT', screen: 'capture' },
-  { id: 'remember', n: '02', eyebrow: 'Your days, connected', title: 'Find the little\nthings, instantly.', copy: 'Ask naturally. Get the detail you need, with the context around it. No folders, no searching through old notes.', label: 'FIND YOUR MOMENT', screen: 'search' },
-  { id: 'plan', n: '03', eyebrow: 'A gentle nudge, right on time', title: 'Be where you\nsaid you’d be.', copy: 'People, plans, and places come together in one calm little corner. Keepsake gives you a heads-up before life gets busy.', label: 'STAY IN THE LOOP', screen: 'plan' },
-]
+/* ------------------------------------------------------------------ */
+/*  Config                                                             */
+/* ------------------------------------------------------------------ */
 
-function Phone({ screen }: { screen: string }) {
-  return <div className="phone-wrap"><div className="phone-glow" /><div className="phone">
-    <div className="phone-island" /><div className="phone-status"><span>9:41</span><span>••• ▰</span></div>
-    {screen === 'capture' && <div className="screen-content"><div className="screen-greeting"><span className="tiny-label">MONDAY, OCTOBER 14</span><h3>Good morning,<br/><em>Alex.</em></h3></div><div className="memory-card capture-card"><div className="voice-wave"><AudioLines size={18}/><span className="wave-bars">▂ ▅ ▃ ▆ ▂ ▄ ▇ ▃ ▅ ▂ ▆ ▄ ▃ ▇ ▂ ▅ ▄ ▆</span></div><p>“Maya loves that little<br/>orange wine bar in Brooklyn.”</p><div className="card-footer"><span><span className="dot"/> SAVED JUST NOW</span><span>0:08</span></div></div><div className="screen-hint"><Sparkles size={14}/> I’ll remember this for you</div><div className="mic-button"><Mic size={23}/></div><div className="screen-bottom-text">TAP TO TELL ME ANYTHING</div></div>}
-    {screen === 'search' && <div className="screen-content"><div className="screen-greeting"><span className="tiny-label">YOUR MEMORY, AT YOUR SERVICE</span><h3>What’s on<br/><em>your mind?</em></h3></div><div className="search-pill"><Search size={15}/><span>Where was that wine bar?</span><ArrowRight size={14}/></div><div className="answer-card"><span className="answer-kicker"><Sparkles size={12}/> I FOUND IT</span><p>It was <strong>June Wine Bar</strong> in Williamsburg. Maya mentioned she loves the orange wine there.</p><div className="answer-source"><span className="avatar-mini">M</span><span>From your chat with Maya</span><ChevronRight size={14}/></div></div><div className="memory-list-label">RELATED MOMENTS <span>02</span></div><div className="mini-moment"><div className="mini-icon peach"><Heart size={14}/></div><div><strong>Maya’s birthday</strong><small>October 22 · She loves dahlias</small></div></div><div className="mini-moment"><div className="mini-icon mint"><CalendarDays size={14}/></div><div><strong>Brooklyn dinner plans</strong><small>Saved last Thursday</small></div></div></div>}
-    {screen === 'plan' && <div className="screen-content"><div className="screen-greeting"><span className="tiny-label">TUESDAY, OCTOBER 15</span><h3>A little more<br/><em>in sync.</em></h3></div><div className="up-next"><div><span className="tiny-label">COMING UP</span><span className="event-time">6:30 <small>PM</small></span></div><div className="event-rule"/><div className="event-info"><strong>Dinner with Maya</strong><span>June Wine Bar · Brooklyn</span><span className="event-note"><Heart size={11}/> Her favorite orange wine place</span></div></div><div className="gentle-note"><div className="note-spark"><Sparkles size={14}/></div><div><strong>A small reminder</strong><p>Maya’s birthday is next Tuesday.<br/>She loves dahlias <span>✿</span></p></div></div><div className="screen-week"><span>YOUR WEEK</span><div>{['M','T','W','T','F','S','S'].map((d,i)=><span key={i} className={i===1?'today':''}>{d}<small>{14+i}</small></span>)}</div></div><div className="screen-bottom-text">A LITTLE MORE ROOM IN YOUR HEAD</div></div>}
-    <div className="phone-nav"><span className="nav-active"><Command size={15}/></span><span><CalendarDays size={15}/></span><span><Search size={15}/></span><span className="avatar-nav">A</span></div>
-  </div></div>
+const phoneWidth = 284;
+const phoneHeight = 574;
+
+/** Add / remove / reorder stops here. Each stop needs a matching <PhoneSlot>. */
+const phoneStops = [
+  { id: "hero", rotation: -7, scale: 1, screen: "welcome" },
+  { id: "feature-1", rotation: 0, scale: 0.9, screen: "dashboard" },
+  { id: "feature-2", rotation: 5, scale: 0.88, screen: "transfer" },
+  { id: "feature-3", rotation: -2, scale: 0.86, screen: "success" },
+  { id: "cta", rotation: 0, scale: 0.82, screen: "success" },
+] as const;
+
+/** Part of the scroll between two slots where the phone "rests" before moving sideways. */
+const HOLD = 0.18;
+/** Distance between the phone's bottom edge and the viewport bottom on mobile. */
+const MOBILE_BOTTOM_GAP = 28;
+
+type PhoneScreenName = (typeof phoneStops)[number]["screen"];
+type SlotConfig = (typeof phoneStops)[number];
+type Pose = {
+  cx: number;
+  cy: number;
+  h: number;
+  scale: number;
+  rotation: number;
+  screen: PhoneScreenName;
+};
+
+const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const softEase = [0.22, 1, 0.36, 1] as const;
+
+/* ------------------------------------------------------------------ */
+/*  Text reveal helpers                                                */
+/* ------------------------------------------------------------------ */
+
+const headingVariants: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.05 } },
+};
+
+const wordVariants: Variants = {
+  hidden: { y: 40, opacity: 0 },
+  show: { y: 0, opacity: 1, transition: { duration: 0.72, ease: softEase } },
+};
+
+const reveal = (index = 0) => ({
+  initial: { opacity: 0, y: 22 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, amount: 0.3 },
+  transition: { duration: 0.6, delay: 0.25 + index * 0.1, ease: softEase },
+});
+
+function AnimatedHeading({
+  text,
+  as = "h2",
+  className = "",
+  id,
+}: {
+  text: string;
+  as?: "h1" | "h2";
+  className?: string;
+  id?: string;
+}) {
+  const Tag = as === "h1" ? motion.h1 : motion.h2;
+  const words = text.split(" ");
+  return (
+    <Tag
+      id={id}
+      className={`animated-heading ${className}`}
+      aria-label={text}
+      variants={headingVariants}
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, amount: 0.5 }}
+    >
+      {words.map((word, index) => (
+        <span className="heading-mask" aria-hidden="true" key={`${word}-${index}`}>
+          <motion.span className="heading-word" variants={wordVariants}>
+            {word}
+          </motion.span>
+          {index < words.length - 1 && " "}
+        </span>
+      ))}
+    </Tag>
+  );
 }
 
-function StorySection() {
-  const ref = useRef<HTMLElement>(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  const reduced = useReducedMotion()
-  const smoothProgress = useSpring(scrollYProgress, { stiffness: 90, damping: 24, restDelta: 0.001 })
-  const phoneY = useTransform(smoothProgress, [0, 0.5, 1], [reduced ? 0 : 48, 0, reduced ? 0 : -28])
-  const rotate = useTransform(smoothProgress, [0, 0.33, 0.66, 1], [reduced ? 0 : -7, reduced ? 0 : 3, reduced ? 0 : -2, reduced ? 0 : 5])
-  const phoneScale = useTransform(smoothProgress, [0, 0.18, 0.5, 0.82, 1], reduced ? [1, 1, 1, 1, 1] : [0.92, 1.02, 0.96, 1.02, 0.94])
-  const ringTurn = useTransform(smoothProgress, [0, 1], reduced ? [0, 0] : [0, 150])
-  const ringScale = useTransform(smoothProgress, [0, 0.5, 1], reduced ? [1, 1, 1] : [0.82, 1.08, 0.92])
-  const reverseRingTurn = useTransform(ringTurn, value => -value * 0.72)
-  const frontRingScale = useTransform(ringScale, value => 1.08 - value * 0.12)
-  const [active, setActive] = useState(0)
-  useMotionValueEvent(scrollYProgress, 'change', (progress) => {
-    setActive(Math.min(moments.length - 1, Math.floor(progress * moments.length)))
-  })
-  return <section className="story-section" ref={ref} id="how-it-works"><div className="story-sticky">
-    <div className="story-intro"><span className="eyebrow"><span className="eyebrow-dot"/> LESS TO CARRY</span><h2>Your life is a lot.<br/><span>Remembering it</span><br/><span className="serif-word">all shouldn’t be.</span></h2><p>A thoughtful little companion for the things you want to keep close.</p><div className="story-progress"><div className="progress-line"><motion.span style={{ scaleX: scrollYProgress, transformOrigin: 'left' }}/></div><span>SCROLL TO MEET KEEPSAKE <ArrowDown size={12}/></span></div></div>
-    <motion.div className="story-ring ring-back" style={{ rotate: ringTurn, scale: ringScale }} aria-hidden="true"/><motion.div className="story-ring ring-front" style={{ rotate: reverseRingTurn, scale: frontRingScale }} aria-hidden="true"/>
-    <motion.div key={moments[active].screen} className="story-phone" style={{ y: phoneY, rotate, scale: phoneScale }} initial={{ opacity: 0, filter: 'blur(7px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}><Phone screen={moments[active].screen}/></motion.div>
-    <div className="story-copy">{moments.map((m,i)=><motion.article key={m.id} className={`story-step ${active===i?'active':''}`}>
-      <span className="step-num">{m.n} <span>—</span> {m.eyebrow}</span><h3>{m.title.split('\n').map((line,idx)=><span key={idx}>{line}{idx===0&&<br/>}</span>)}</h3><p>{m.copy}</p><a href="#download">{m.label} <ArrowRight size={13}/></a>
-    </motion.article>)}</div>
-  </div></section>
+/* ------------------------------------------------------------------ */
+/*  Slots & sections                                                   */
+/* ------------------------------------------------------------------ */
+
+function PhoneSlot({ slot }: { slot: SlotConfig }) {
+  return (
+    <div
+      className={`phone-slot slot-${slot.id}`}
+      data-phone-slot={slot.id}
+      style={{ "--slot-scale": slot.scale } as CSSProperties}
+      aria-hidden="true"
+    />
+  );
 }
+
+function Hero({ slot }: { slot: SlotConfig }) {
+  return (
+    <section
+      className="journey-section hero-section"
+      id="top"
+      data-journey-section="hero"
+      aria-labelledby="hero-title"
+    >
+      <div className="hero-atmosphere" aria-hidden="true">
+        <span className="hero-orb" />
+        <span className="hero-grid" />
+        <span className="hero-star star-one">✳</span>
+        <span className="hero-star star-two">✳</span>
+      </div>
+      <div className="hero-copy section-copy">
+        <span className="eyebrow">
+          <span className="eyebrow-dot" /> A FRESH FEELING ABOUT FINANCES
+        </span>
+        <AnimatedHeading as="h1" id="hero-title" className="hero-title" text="Money, made more human." />
+        <motion.p className="reveal-copy" {...reveal(0)}>
+          See your money clearly, make everyday moves with confidence, and keep more room for what
+          matters to you.
+        </motion.p>
+        <motion.div className="store-actions reveal-copy" {...reveal(1)}>
+          <a className="store-button" href="#download">
+            <Apple size={18} />
+            <span>
+              <small>Download on the</small>
+              <strong>App Store</strong>
+            </span>
+            <ArrowUpRight size={14} />
+          </a>
+          <a className="store-button" href="#download">
+            <Play size={17} fill="currentColor" />
+            <span>
+              <small>Get it on</small>
+              <strong>Google Play</strong>
+            </span>
+            <ArrowUpRight size={14} />
+          </a>
+        </motion.div>
+        <motion.a className="hero-scroll reveal-copy" href="#feature-1" {...reveal(2)}>
+          TAKE A LOOK AROUND <ArrowDown size={14} />
+        </motion.a>
+      </div>
+      <PhoneSlot slot={slot} />
+    </section>
+  );
+}
+
+function FeatureSection({
+  slot,
+  eyebrow,
+  title,
+  body,
+  align,
+  icon,
+  number,
+  proof,
+}: {
+  slot: SlotConfig;
+  eyebrow: string;
+  title: string;
+  body: string;
+  align: "left" | "right";
+  icon: "audio" | "search" | "calendar";
+  number: string;
+  proof: string;
+}) {
+  const Icon = icon === "audio" ? AudioLines : icon === "search" ? Search : CalendarDays;
+  return (
+    <section
+      className={`journey-section feature-section feature-${number} text-${align}`}
+      id={slot.id}
+      data-journey-section={slot.id}
+      aria-labelledby={`${slot.id}-title`}
+    >
+      <div className="feature-copy section-copy">
+        <span className="eyebrow">
+          <span className="eyebrow-dot" /> {eyebrow}
+        </span>
+        <AnimatedHeading id={`${slot.id}-title`} text={title} className="feature-title" />
+        <motion.p className="reveal-copy" {...reveal(0)}>
+          {body}
+        </motion.p>
+        <motion.div className="feature-proof reveal-copy" {...reveal(1)}>
+          <span className="proof-icon">
+            <Icon size={18} />
+          </span>
+          <span>{proof}</span>
+          <Check size={15} />
+        </motion.div>
+      </div>
+      <PhoneSlot slot={slot} />
+    </section>
+  );
+}
+
+function FeatureThree({ slot }: { slot: SlotConfig }) {
+  return (
+    <section
+      className="journey-section feature-section feature-three"
+      id="feature-3"
+      data-journey-section="feature-3"
+      aria-labelledby="feature-3-title"
+    >
+      <div className="third-heading section-copy">
+        <span className="eyebrow">
+          <span className="eyebrow-dot" /> A CLEARER WAY TO BANK
+        </span>
+        <AnimatedHeading id="feature-3-title" text="Made for real life." className="feature-title" />
+        <motion.p className="reveal-copy" {...reveal(0)}>
+          Money is personal. Lifelogx brings the everyday essentials together in one calm, clear place—
+          so your choices feel like yours.
+        </motion.p>
+      </div>
+      <motion.div className="orbit-card orbit-card-one reveal-card" {...reveal(1)}>
+        <span className="card-icon">
+          <Heart size={17} />
+        </span>
+          <small>CLARITY</small>
+          <strong>Know where you stand</strong>
+          <span>Your accounts, together at a glance.</span>
+      </motion.div>
+      <motion.div className="orbit-card orbit-card-two reveal-card" {...reveal(2)}>
+        <span className="card-icon">
+          <CalendarDays size={17} />
+        </span>
+          <small>FLEXIBILITY</small>
+          <strong>Move at your own pace</strong>
+          <span>Make a little progress, your way.</span>
+      </motion.div>
+      <PhoneSlot slot={slot} />
+      <motion.div className="orbit-card orbit-card-three reveal-card" {...reveal(3)}>
+        <span className="card-icon">
+          <MessageCircle size={17} />
+        </span>
+          <small>CONTROL</small>
+          <strong>Keep the details close</strong>
+          <span>See what’s changing as it happens.</span>
+      </motion.div>
+    </section>
+  );
+}
+
+function CTA({ slot }: { slot: SlotConfig }) {
+  return (
+    <section className="journey-section cta-section" id="download" data-journey-section="cta" aria-labelledby="cta-title">
+      <div className="cta-glow" aria-hidden="true" />
+      <div className="cta-copy section-copy">
+        <span className="eyebrow">
+          <span className="eyebrow-dot" /> A BETTER WAY TO BANK
+        </span>
+        <AnimatedHeading id="cta-title" text="Feel good about what’s next." className="cta-title" />
+        <motion.p className="reveal-copy" {...reveal(0)}>
+          Get a clearer view of your everyday finances, and take your next step with confidence.
+        </motion.p>
+        <motion.a
+          className="cta-button reveal-copy"
+          href="mailto:hello@lifelogx.app?subject=Early%20access%20to%20Lifelogx"
+          {...reveal(1)}
+        >
+          Get early access <ArrowRight size={17} />
+        </motion.a>
+      </div>
+      <PhoneSlot slot={slot} />
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Phone                                                              */
+/* ------------------------------------------------------------------ */
+
+function PhoneScreenContent({ screen }: { screen: PhoneScreenName }) {
+  return (
+    <>
+      <div className="screen-status">
+        <span>9:41</span>
+        <span>••• ▰</span>
+      </div>
+      {screen === "welcome" && (
+        <div className="screen-ui welcome-ui">
+          <span className="screen-kicker">YOUR LIFE, IN GOOD COMPANY</span>
+          <h2>
+            New faces
+            <br />
+            <em>go here.</em>
+          </h2>
+          <div className="welcome-photo">
+            <div className="photo-sun" />
+          </div>
+          <div className="screen-dots">
+            <i className="active" />
+            <i />
+            <i />
+            <i />
+            <i />
+          </div>
+        </div>
+      )}
+      {screen === "dashboard" && (
+        <div className="screen-ui dashboard-ui">
+          <span className="screen-kicker">MONDAY, OCTOBER 14</span>
+          <h2>
+            Good morning,
+            <br />
+            <em>Alex.</em>
+          </h2>
+          <div className="screen-memory">
+            <span className="screen-icon">
+              <AudioLines size={15} />
+            </span>
+            <small>JUST SAVED · 0:08</small>
+            <p>“Maya loves that little orange wine bar in Brooklyn.”</p>
+          </div>
+          <div className="screen-gentle">
+            <Sparkles size={14} />
+            <span>I’ll remember this for you</span>
+          </div>
+          <div className="screen-action">
+            <AudioLines size={20} />
+          </div>
+          <div className="screen-hint">TAP TO TELL ME ANYTHING</div>
+        </div>
+      )}
+      {screen === "transfer" && (
+        <div className="screen-ui transfer-ui">
+          <span className="screen-kicker">YOUR MEMORY, AT YOUR SERVICE</span>
+          <h2>
+            Where was
+            <br />
+            that <em>wine bar?</em>
+          </h2>
+          <div className="screen-search">
+            <Search size={13} />
+            <span>Where was that wine bar?</span>
+          </div>
+          <div className="screen-answer">
+            <span className="answer-kicker">
+              <Sparkles size={11} /> I FOUND IT
+            </span>
+            <p>
+              It was <strong>June Wine Bar</strong> in Williamsburg. Maya loves the orange wine there.
+            </p>
+            <div className="answer-footer">
+              <span className="tiny-avatar">M</span> From your chat with Maya <ArrowRight size={11} />
+            </div>
+          </div>
+          <div className="screen-memory-row">
+            <span>
+              <Heart size={13} />
+            </span>
+            <div>
+              <strong>Maya’s birthday</strong>
+              <small>Tuesday · Loves dahlias</small>
+            </div>
+          </div>
+          <div className="screen-memory-row">
+            <span>
+              <CalendarDays size={13} />
+            </span>
+            <div>
+              <strong>Brooklyn dinner</strong>
+              <small>Saved last Thursday</small>
+            </div>
+          </div>
+        </div>
+      )}
+      {screen === "success" && (
+        <div className="screen-ui success-ui">
+          <span className="screen-kicker">A LITTLE MORE IN SYNC</span>
+          <div className="success-check">
+            <Check size={30} />
+          </div>
+          <h2>
+            It’s all
+            <br />
+            <em>connected.</em>
+          </h2>
+          <p>June Wine Bar is already saved as Maya’s favorite.</p>
+          <div className="success-link">
+            <span className="tiny-avatar">M</span>
+            <div>
+              <strong>Dinner with Maya</strong>
+              <small>Thursday · 6:30 PM</small>
+            </div>
+            <ArrowRight size={13} />
+          </div>
+          <div className="screen-dots">
+            <i />
+            <i />
+            <i />
+            <i className="active" />
+            <i />
+          </div>
+        </div>
+      )}
+      <div className="phone-tabbar">
+        <span className="selected">
+          <Zap size={15} />
+        </span>
+        <span>
+          <MessageCircle size={15} />
+        </span>
+        <span>
+          <Search size={15} />
+        </span>
+        <span>
+          <CalendarDays size={15} />
+        </span>
+      </div>
+    </>
+  );
+}
+
+function TravelingPhone({
+  screen,
+  style,
+  ready,
+  idle,
+}: {
+  screen: PhoneScreenName;
+  style: MotionStyle;
+  ready: boolean;
+  idle: boolean;
+}) {
+  return (
+    <div className="travel-phone-layer" aria-hidden="true">
+      <motion.div className="travel-phone" style={{ ...style, opacity: ready ? 1 : 0 }}>
+        <div className="phone-glow" />
+        <div className="phone-shadow" />
+        <motion.div
+          className="phone-idle"
+          animate={idle ? { y: [0, -10, 0] } : { y: 0 }}
+          transition={idle ? { duration: 4, repeat: Infinity, ease: "easeInOut" } : { duration: 0.4 }}
+        >
+          <div className="phone-side side-left" />
+          <div className="phone-side side-right" />
+          <div className="phone-bezel">
+            <div className="phone-screen">
+              <div className="dynamic-island">
+                <span />
+              </div>
+              <AnimatePresence initial={false}>
+                <motion.div
+                  key={screen}
+                  className={`phone-screen-view screen-${screen}`}
+                  initial={{ opacity: 0, y: 18, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.45, ease: softEase }}
+                >
+                  <PhoneScreenContent screen={screen} />
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
+        </motion.div>
+      </motion.div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Scroll engine: one phone, driven by slot positions                 */
+/* ------------------------------------------------------------------ */
+
+function useTravelingPhone(
+  mainRef: React.RefObject<HTMLElement | null>,
+  isMobile: boolean,
+  reduced: boolean,
+) {
+  const [activeScreen, setActiveScreen] = useState<PhoneScreenName>(phoneStops[0].screen);
+  const [ready, setReady] = useState(false);
+
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const scale = useMotionValue(1);
+  const rotate = useMotionValue(0);
+  const tilt = useMotionValue(0);
+
+  // y is NOT sprung: it follows scroll exactly so the phone never drifts off-screen.
+  const spring = { stiffness: 220, damping: 32, mass: 0.6 };
+  const sx = useSpring(x, spring);
+  const sY = useSpring(y, spring);
+  const sScale = useSpring(scale, spring);
+  const sRotate = useSpring(rotate, spring);
+  const sTilt = useSpring(tilt, spring);
+
+  useLayoutEffect(() => {
+    const main = mainRef.current;
+    if (!main) return;
+
+    let poses: Pose[] = [];
+    let mainOffset = 0;
+    let rafId = 0;
+
+    const measure = () => {
+      const vh = window.innerHeight;
+      // Shrink the phone on short screens so it never gets cut off.
+      const fit = isMobile ? 1 : clamp((vh - 170) / phoneHeight, 0.6, 1);
+      main.style.setProperty("--phone-fit", fit.toFixed(3));
+
+      const mainRect = main.getBoundingClientRect();
+      mainOffset = mainRect.top + window.scrollY;
+
+      poses = phoneStops.map((stop) => {
+        const slot = main.querySelector<HTMLElement>(`[data-phone-slot="${stop.id}"]`);
+        const r = slot?.getBoundingClientRect();
+        if (!r) return { cx: 0, cy: 0, h: phoneHeight, scale: 1, rotation: 0, screen: stop.screen };
+        return {
+          cx: r.left - mainRect.left + r.width / 2,
+          cy: r.top - mainRect.top + r.height / 2,
+          h: r.height,
+          scale: r.width / phoneWidth,
+          rotation: isMobile ? stop.rotation * 0.4 : stop.rotation,
+          screen: stop.screen,
+        };
+      });
+    };
+
+    const update = (scroll: number, instant = false) => {
+      if (poses.length < 2) return;
+      const vh = window.innerHeight;
+      // The line in the page where the phone's centre sits while travelling.
+      const anchor = isMobile
+        ? scroll - mainOffset + vh - MOBILE_BOTTOM_GAP - poses[0].h / 2
+        : scroll - mainOffset + vh / 2;
+
+      let i = 0;
+      while (i < poses.length - 2 && anchor > poses[i + 1].cy) i += 1;
+      const from = poses[i];
+      const to = poses[i + 1];
+
+      const raw = clamp((anchor - from.cy) / Math.max(1, to.cy - from.cy), 0, 1);
+      const t = isMobile || reduced ? raw : easeInOut(clamp((raw - HOLD) / (1 - HOLD * 2), 0, 1));
+
+      const cx = lerp(from.cx, to.cx, t);
+      const cy = lerp(from.cy, to.cy, raw);
+
+      x.set(cx - phoneWidth / 2);
+      y.set(cy - phoneHeight / 2);
+      scale.set(lerp(from.scale, to.scale, t));
+      rotate.set(lerp(from.rotation, to.rotation, t));
+      tilt.set(isMobile || reduced ? 0 : Math.sin(t * Math.PI) * 8);
+
+      if (instant) {
+        sx.jump(x.get());
+        sY.jump(y.get());
+        sScale.jump(scale.get());
+        sRotate.jump(rotate.get());
+        sTilt.jump(tilt.get());
+      }
+
+      const next = raw < 0.5 ? from.screen : to.screen;
+      setActiveScreen((current) => (current === next ? current : next));
+    };
+
+    const refresh = (instant = false) => {
+      measure();
+      update(window.scrollY, instant);
+    };
+
+    refresh(true);
+    setReady(true);
+
+    const onScroll = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => update(window.scrollY));
+    };
+    const onResize = () => refresh(true);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
+    const observer = new ResizeObserver(() => refresh());
+    observer.observe(main);
+    main.querySelectorAll<HTMLElement>("[data-phone-slot]").forEach((slot) => observer.observe(slot));
+    document.fonts?.ready.then(() => refresh());
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+      observer.disconnect();
+    };
+  }, [isMobile, reduced, mainRef, x, y, scale, rotate, tilt, sx, sY, sScale, sRotate, sTilt]);
+
+  const style: MotionStyle = {
+    x: reduced ? x : sx,
+    y: reduced ? y : sY,
+    scale: reduced ? scale : sScale,
+    rotate: reduced ? rotate : sRotate,
+    rotateY: sTilt,
+    transformPerspective: 1200,
+  };
+
+  return { style, activeScreen, ready };
+}
+
+/* ------------------------------------------------------------------ */
+/*  App                                                                */
+/* ------------------------------------------------------------------ */
 
 function App() {
-  const [menuOpen,setMenuOpen]=useState(false)
-  return <main className="overflow-x-clip">
-    <header className="nav"><a className="brand" href="#top"><span className="brand-mark"><Command size={17}/></span> keepsake<span className="brand-period">.</span></a><nav className={menuOpen?'nav-links open':'nav-links'}><a href="#how-it-works" onClick={()=>setMenuOpen(false)}>How it works</a><a href="#why-keepsake" onClick={()=>setMenuOpen(false)}>Our approach</a><a href="#download" onClick={()=>setMenuOpen(false)}>Download</a></nav><a className="nav-cta" href="#download">Get early access <ArrowUpRight size={14}/></a><button aria-label="Toggle menu" aria-expanded={menuOpen} className="menu-toggle" onClick={()=>setMenuOpen(!menuOpen)}>{menuOpen?<X/>:<Menu/>}</button></header>
-    <section className="hero" id="top"><div className="hero-bg-orb orb-one"/><div className="hero-bg-orb orb-two"/><div className="hero-grid"/><div className="hero-copy"><motion.div className="hero-kicker" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{duration:.6}}><span className="live-dot"/> A LITTLE MORE ROOM IN YOUR HEAD</motion.div><motion.h1 initial={{opacity:0,y:24}} animate={{opacity:1,y:0}} transition={{duration:.8,delay:.08}}>Your life,<br/><span className="hero-serif">remembered.</span></motion.h1><motion.p initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} transition={{duration:.7,delay:.2}}>The friend who never forgets.<br/>A thoughtful AI companion for everything you’d<br className="desktop-break"/> rather keep close.</motion.p><motion.div className="hero-actions" initial={{opacity:0,y:14}} animate={{opacity:1,y:0}} transition={{duration:.6,delay:.34}}><a className="button-dark" href="#download">Meet your new memory <ArrowRight size={16}/></a><span className="hero-note"><span className="avatar-stack"><i>A</i><i>M</i><i>J</i></span> YOUR LIFE, HELD GENTLY</span></motion.div></div>
-      <motion.div className="hero-art" initial={{opacity:0,scale:.92,y:24}} animate={{opacity:1,scale:1,y:0}} transition={{duration:1,ease:[.2,.7,.2,1],delay:.18}}><div className="hero-art-circle"/><div className="float-note note-one"><span className="note-icon"><Heart size={14}/></span><span><b>Maya’s birthday</b><small>Tuesday, October 22</small></span><span className="note-check"><Check size={13}/></span></div><div className="hero-phone-shadow"><Phone screen="capture"/></div><div className="float-note note-two"><span className="wave-circle"><AudioLines size={15}/></span><span><b>Saved in a moment</b><small>Your voice, just as it was</small></span></div><span className="hero-sparkle sparkle-a">✳</span><span className="hero-sparkle sparkle-b">✳</span><div className="hero-orbit orbit-a"/><div className="hero-orbit orbit-b"/></motion.div>
-      <div className="hero-bottom"><span>DESIGNED FOR THE BEAUTIFULLY FORGETFUL</span><span>SCROLL A LITTLE <ArrowDown size={12}/></span></div></section>
-    <section className="ticker"><div className="ticker-track">{Array.from({length:4}).map((_,i)=><span key={i}>LESS SEARCHING <i>✳</i> MORE BEING THERE <i>✳</i> YOUR LIFE, REMEMBERED <i>✳</i></span>)}</div></section>
-    <StorySection/>
-    <section className="quote-section" id="why-keepsake"><div className="quote-decoration">“</div><span className="eyebrow"><span className="eyebrow-dot"/> A DIFFERENT KIND OF AI</span><h2>Not another thing<br/>to <span className="serif-word">keep up with.</span></h2><p>Keepsake doesn’t ask you to organize your life. It just listens, connects the dots, and gives you back the little details when they matter.</p><div className="quote-sign"><span className="sign-mark"><Command size={15}/></span><span><b>A calmer kind of clever.</b><small>MADE FOR YOUR ACTUAL, EVERYDAY LIFE</small></span></div></section>
-    <section className="benefits"><div className="benefit-heading"><span className="eyebrow"><span className="eyebrow-dot"/> THE GOOD STUFF</span><h2>Small moments.<br/><span className="serif-word">Held onto.</span></h2></div><div className="benefit-grid"><article className="benefit-card"><span className="benefit-number">01 / PRIVATE BY NATURE</span><div className="benefit-icon peach"><Heart size={19}/></div><h3>Yours means yours.</h3><p>Your memories are personal. They stay private, protected, and only for you.</p><div className="card-art privacy-art"><div className="orbit-lock"><div className="lock-body"><span/></div></div><span className="privacy-tag">JUST BETWEEN US <span>✳</span></span></div></article><article className="benefit-card"><span className="benefit-number">02 / NO PERFECT PROMPTS</span><div className="benefit-icon mint"><Mic size={19}/></div><h3>Just talk like you.</h3><p>A voice note, a passing thought, a tiny detail. That’s all it takes.</p><div className="card-art voice-art"><div className="voice-bubble"><AudioLines/><span>Remember this little place?</span></div><div className="voice-wave-large">▂ ▅ ▃ ▆ ▂ ▄ ▇ ▃ ▅ ▂ ▆ ▄ ▃ ▇</div><span className="voice-label">ANY THOUGHT. ANY TIME.</span></div></article><article className="benefit-card"><span className="benefit-number">03 / IT ALL CONNECTS</span><div className="benefit-icon lilac"><Sparkles size={19}/></div><h3>Little dots, connected.</h3><p>Over time, the names, places, and plans start to make sense together.</p><div className="card-art dots-art"><div className="dot-connection"><i/><i/><i/><i/><i/><span/></div><span className="dots-label">THE CONTEXT IS THE MAGIC <Sparkles size={12}/></span></div></article></div></section>
-    <section className="download-section" id="download"><div className="download-noise"/><div className="download-sun"/><div className="download-content"><span className="eyebrow"><span className="eyebrow-dot"/> YOUR NEXT CHAPTER, REMEMBERED</span><h2>There’s room<br/>for <span className="download-serif">more living.</span></h2><p>Let the little things find their way back to you.</p><a href="mailto:hello@keepsake.app?subject=Early%20access%20to%20Keepsake" className="button-light">Get early access <ArrowRight size={16}/></a><span className="download-footnote">FREE TO START <i/> MADE FOR THE MOMENT</span></div><div className="download-art"><Phone screen="plan"/></div></section>
-    <footer><a className="brand footer-brand" href="#top"><span className="brand-mark"><Command size={17}/></span> keepsake<span className="brand-period">.</span></a><span className="footer-middle">A LITTLE MORE ROOM IN YOUR HEAD.</span><span className="footer-right">© 2025 KEEPSAKE STUDIO <a href="mailto:hello@keepsake.app">SAY HELLO <ArrowUpRight size={12}/></a></span></footer>
-  </main>
+  const mainRef = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion() ?? false;
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia("(max-width: 767px)").matches);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 767px)");
+    const onChange = () => setIsMobile(media.matches);
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+
+  const { style, activeScreen, ready } = useTravelingPhone(mainRef, isMobile, reduced);
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <main className="lifelogx-site" ref={mainRef}>
+        <header className="site-nav">
+          <a className="brand" href="#top">
+            <span className="brand-mark">
+              <Sparkles size={17} />
+            </span>
+            Lifelogx
+          </a>
+          <nav>
+            <a href="#top">Home</a>
+            <a href="#feature-1">Features</a>
+            <a href="#feature-3">About</a>
+            <a href="#download">
+              Get started <ArrowUpRight size={13} />
+            </a>
+          </nav>
+          <a className="nav-pill" href="#download">
+            Get started <ArrowUpRight size={13} />
+          </a>
+        </header>
+
+        <TravelingPhone screen={activeScreen} style={style} ready={ready} idle={!reduced && !isMobile} />
+
+        <Hero slot={phoneStops[0]} />
+        <FeatureSection
+          slot={phoneStops[1]}
+          number="1"
+          align="left"
+          icon="audio"
+          eyebrow="A CLEARER PICTURE"
+          title="Your money, all in one place."
+          body="See your balances, spending, and what’s coming next at a glance—without digging through accounts."
+          proof="Everything together, at a glance"
+        />
+        <FeatureSection
+          slot={phoneStops[2]}
+          number="2"
+          align="right"
+          icon="search"
+          eyebrow="MADE FOR EVERYDAY"
+          title="Move money with less fuss."
+          body="Pay someone, split a bill, or move money between accounts in a few clear, considered steps."
+          proof="Everyday payments, made simple"
+        />
+        <FeatureThree slot={phoneStops[3]} />
+        <CTA slot={phoneStops[4]} />
+
+        <footer className="site-footer">
+          <a className="brand" href="#top">
+            <span className="brand-mark">
+              <Sparkles size={15} />
+            </span>
+            Lifelogx
+          </a>
+          <span>MORE CLARITY. MORE ROOM FOR LIFE.</span>
+          <span>© 2026 LIFELOGX</span>
+        </footer>
+      </main>
+    </MotionConfig>
+  );
 }
 
-export default App
+export default App;
