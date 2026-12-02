@@ -1,8 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Oswald:wght@200..700&display=swap');
 @import "tailwindcss";
 
 :root {
-  font-family: 'Open Sans',sans-serif;
+  font-family: var(--font-body),sans-serif;
   color: #ffffff;
   background: #0b0b0b;
   font-synthesis: none;
@@ -76,24 +75,12 @@ button {
 }
 
 /* ---------- Nav ---------- */
-.site-nav {
-  position: absolute;
-  z-index: 70;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 92px;
-  padding: 0 7%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 9px;
   font:
-    700 19px Outfit,
+    700 19px var(--font-display),
     sans-serif;
   letter-spacing: -0.6px;
 }
@@ -111,33 +98,6 @@ button {
   border-radius: 11px;
   background: var(--orange);
   color: #fff;
-}
-.site-nav nav {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 999px;
-  background: rgba(20, 20, 20, 0.8);
-  backdrop-filter: blur(16px);
-}
-.site-nav nav a {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
-  padding: 9px 13px;
-  color: #b8b8b8;
-  font-size: 12px;
-}
-.site-nav nav a:hover,
-.site-nav nav a:last-child {
-  color: var(--orange);
 }
 .nav-pill {
   display: inline-flex;
@@ -239,7 +199,7 @@ button {
   gap: 10px;
   color: var(--orange);
   font:
-    500 9px 'Open Sans',sans-serif,
+    500 9px var(--font-body),sans-serif,
     monospace;
   letter-spacing: 1.4px;
 }
@@ -253,7 +213,7 @@ button {
 }
 .animated-heading {
   color: var(--ink);
-  font-family: Outfit, sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-weight: 600;
   letter-spacing: -0.065em;
   line-height: 0.98;
@@ -343,7 +303,7 @@ button {
   margin-top: 32px;
   color: #7a7a7a;
   font:
-    8px 'Open Sans',sans-serif,
+    8px var(--font-body),sans-serif,
     monospace;
   letter-spacing: 1.1px;
 }
@@ -356,7 +316,7 @@ button {
   bottom: 28px;
   color: #7a7a7a;
   font:
-    8px 'Open Sans',sans-serif,
+    8px var(--font-body),sans-serif,
     monospace;
   letter-spacing: 1.1px;
 }
@@ -582,7 +542,7 @@ button {
 }
 .orbit-card strong {
   font:
-    600 14px Outfit,
+    600 14px var(--font-display),
     sans-serif;
   color: #fff;
 }
@@ -809,7 +769,7 @@ button {
   justify-content: space-between;
   color: #fff;
   font:
-    600 9px "DM Sans",
+    600 9px var(--font-body),
     sans-serif;
 }
 .screen-ui {
@@ -828,7 +788,7 @@ button {
 .screen-ui h2 {
   margin: 13px 0 16px;
   font:
-    600 28px/0.98 Outfit,
+    600 28px/0.98 var(--font-display),
     sans-serif;
   letter-spacing: -1.1px;
 }
@@ -1137,42 +1097,9 @@ button {
 }
 
 /* ---------- Footer ---------- */
-.site-footer {
-  position: relative;
-  z-index: 2;
-  min-height: 86px;
-  padding: 20px 7%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  background: var(--paper);
-  color: #7a7a7a;
-}
-.site-footer .brand {
-  color: var(--ink);
-  font-size: 15px;
-}
-.site-footer .brand-logo {
-  width: 30px;
-  height: 30px;
-}
-.site-footer .brand-mark {
-  width: 25px;
-  height: 25px;
-}
-.site-footer > span {
-  font:
-    7px "DM Mono",
-    monospace;
-  letter-spacing: 0.8px;
-}
 
 /* ---------- Tablet ---------- */
 @media (max-width: 1100px) and (min-width: 768px) {
-  .site-nav {
-    padding: 0 5%;
-  }
   .hero-section {
     padding-left: 6%;
     padding-right: 6%;
@@ -1209,13 +1136,6 @@ button {
    Each slot sits at the bottom of its section, so the phone rides along
    the bottom of the screen while the text stays readable above it. */
 @media (max-width: 767px) {
-  .site-nav {
-    height: 70px;
-    padding: 0 20px;
-  }
-  .site-nav nav {
-    display: none;
-  }
   .brand {
     font-size: 17px;
   }
@@ -1394,17 +1314,6 @@ button {
     right: -40%;
     top: 60%;
   }
-  .site-footer {
-    min-height: 84px;
-    padding: 16px 20px;
-    gap: 10px;
-  }
-  .site-footer > span:nth-child(2) {
-    display: none;
-  }
-  .site-footer > span:last-child {
-    font-size: 6px;
-  }
 }
 
 /* ---------- Reduced motion ---------- */
@@ -1420,13 +1329,13 @@ button {
 
 /* ---------- Clearer editorial rhythm ---------- */
 :root {
-  font-family: "Open Sans", sans-serif;
+  font-family: var(--font-body), sans-serif;
 }
 .brand {
-  font-family: "Oswald", sans-serif;
+  font-family: var(--font-display), sans-serif;
 }
 .animated-heading {
-  font-family: "Oswald", sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-weight: 500;
   letter-spacing: -0.025em;
   line-height: 1.06;
@@ -1449,7 +1358,7 @@ button {
 .third-heading > p,
 .cta-copy > p {
   max-width: 430px;
-  font-family: "Open Sans", sans-serif;
+  font-family: var(--font-body), sans-serif;
   font-size: 15px;
   line-height: 1.8;
   letter-spacing: 0.005em;
@@ -1471,7 +1380,7 @@ button {
   padding: 18px;
 }
 .orbit-card strong {
-  font-family: "Oswald", sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-size: 16px;
   font-weight: 500;
   letter-spacing: 0.01em;
@@ -1486,10 +1395,6 @@ button {
 }
 .cta-button,
 .store-button,
-.site-nav nav,
-.nav-pill {
-  font-family: "Open Sans", sans-serif;
-}
 @media (max-width: 767px) {
   .hero-title {
     margin: 21px 0 17px;

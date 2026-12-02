@@ -1,0 +1,246 @@
+/* ==========================================================================
+   Section shapes and scroll-driven motion for the home page.
+   Safety: sticky heading + stacking cards.  Pricing: a ledger beside a sticky receipt.
+   Everything driven by scroll uses CSS scroll timelines where the browser has them; without them the
+   elements simply sit in place (nothing depends on the animation to be readable).
+   ========================================================================== */
+
+/* ---------- Safety: heading stays, cards stack ---------- */
+.safety-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+}
+.safety-aside {
+  position: sticky;
+  top: 112px;
+}
+.safety-aside .section-heading { margin-bottom: 24px; }
+.safety-shield {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 150px;
+  margin: 34px 0 30px;
+  color: #ff9a33;
+}
+.safety-shield svg { position: relative; z-index: 1; filter: drop-shadow(0 0 18px rgba(255, 128, 0, 0.55)); }
+.safety-shield .ring {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(255, 154, 51, 0.4);
+  border-radius: 50%;
+  animation: shield-ring 3.6s ease-out infinite;
+}
+.safety-shield .ring-2 { animation-delay: 1.2s; }
+.safety-shield .ring-3 { animation-delay: 2.4s; }
+@keyframes shield-ring {
+  from { transform: scale(0.35); opacity: 0.9; }
+  to { transform: scale(1.25); opacity: 0; }
+}
+
+.safety-stack {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.safety-card {
+  position: sticky;
+  top: calc(112px + var(--i, 0) * 20px);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+  min-height: 190px;
+  margin-bottom: 26px;
+  padding: 30px 32px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(255, 128, 0, 0.14), transparent 55%),
+    linear-gradient(160deg, #1d1d1d, #141414);
+  box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.45);
+  transform-origin: 50% 0;
+}
+.safety-card:last-child { margin-bottom: 0; }
+.safety-number {
+  position: absolute;
+  top: 10px;
+  right: 22px;
+  font: 900 76px / 1 var(--font-display, "Archivo"), sans-serif;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.1);
+}
+.safety-icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background: rgba(255, 128, 0, 0.16);
+  color: #ff9a33;
+  box-shadow: inset 0 0 0 1px rgba(255, 154, 51, 0.3);
+}
+.safety-card h3 { margin: 4px 0 8px; font-size: 22px; letter-spacing: -0.02em; }
+.safety-card p { margin: 0; max-width: 46ch; color: rgba(255, 255, 255, 0.68); line-height: 1.6; }
+
+/* ---------- Pricing: ledger ---------- */
+.ledger {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: ledger;
+}
+.ledger-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) 14px;
+  gap: 20px;
+  align-items: start;
+  padding: 26px 8px 26px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  transition: padding 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ledger-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, #ff8000, transparent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ledger-row:hover { padding-left: 14px; }
+.ledger-row:hover::before { transform: scaleX(1); }
+.ledger-number {
+  font: 900 52px / 0.9 var(--font-display, "Archivo"), sans-serif;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 154, 51, 0.55);
+  transition: color 0.4s ease, -webkit-text-stroke-color 0.4s ease;
+}
+.ledger-row:hover .ledger-number { color: #ff8000; -webkit-text-stroke-color: #ff8000; }
+.ledger-text h3 { margin: 4px 0 8px; font-size: clamp(20px, 2.3vw, 27px); letter-spacing: -0.025em; }
+.ledger-text p { margin: 0; max-width: 54ch; color: rgba(255, 255, 255, 0.64); line-height: 1.6; }
+.ledger-tick {
+  width: 10px;
+  height: 10px;
+  margin-top: 14px;
+  border-radius: 50%;
+  background: #ff8000;
+  box-shadow: 0 0 0 5px rgba(255, 128, 0, 0.16);
+  opacity: 0.35;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.ledger-row:hover .ledger-tick { opacity: 1; transform: scale(1.3); }
+.pricing-layout { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); }
+
+/* ---------- Scroll-driven motion (progressive) ---------- */
+@supports (animation-timeline: view()) {
+  /* A soft light drifts behind every home section as it passes, so the page does not feel like one flat sheet. */
+  .home-extra > .page-section { overflow-x: clip; }
+  .home-extra > .page-section::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 6%;
+    left: -22%;
+    width: 52vmax;
+    height: 52vmax;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 128, 0, 0.11), transparent 64%);
+    pointer-events: none;
+    animation: orb-drift linear both;
+    animation-timeline: view();
+  }
+  .home-extra > .page-section:nth-child(even)::after {
+    left: auto;
+    right: -22%;
+    background: radial-gradient(circle, rgba(255, 176, 80, 0.1), transparent 64%);
+  }
+  @keyframes orb-drift {
+    from { transform: translate3d(0, 28%, 0) scale(0.8); }
+    to { transform: translate3d(0, -28%, 0) scale(1.15); }
+  }
+
+  /* Section titles slide a little against the scroll. */
+  .home-extra .section-title {
+    animation: title-drift linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 45%;
+  }
+  @keyframes title-drift {
+    from { translate: 0 36px; }
+    to { translate: 0 0; }
+  }
+
+  /* The receipt sways as it travels with you. */
+  .receipt {
+    animation: receipt-sway linear both;
+    animation-timeline: view();
+  }
+  @keyframes receipt-sway {
+    from { transform: rotate(-3deg) translateY(30px); }
+    50% { transform: rotate(0deg) translateY(0); }
+    to { transform: rotate(2.5deg) translateY(-24px); }
+  }
+
+  /* Safety cards: the one underneath sinks back as the next slides over it. */
+  .safety-card {
+    animation: card-enter linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 80%;
+  }
+  @keyframes card-enter {
+    from { opacity: 0.2; scale: 0.9; }
+    to { opacity: 1; scale: 1; }
+  }
+
+  /* Big stat numbers and ribbons keep the same idea: tied to position, not to a timer. */
+  .stats-band li {
+    animation: stat-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 90%;
+  }
+  @keyframes stat-rise {
+    from { translate: 0 50px; opacity: 0; }
+    to { translate: 0 0; opacity: 1; }
+  }
+}
+
+/* ---------- Tablet and phone ---------- */
+@media (max-width: 899px) {
+  .safety-split { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .safety-aside { position: static; }
+  .safety-shield { display: none; }
+  .safety-card {
+    top: calc(84px + var(--i, 0) * 12px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    min-height: 0;
+    padding: 22px 22px 24px;
+    margin-bottom: 18px;
+  }
+  .safety-number { font-size: 56px; top: 8px; right: 16px; }
+  .ledger-row { grid-template-columns: 48px minmax(0, 1fr); gap: 14px; padding: 22px 0; }
+  .ledger-number { font-size: 38px; }
+  .ledger-tick { display: none; }
+  .ledger-row:hover { padding-left: 0; }
+  .pricing-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .safety-shield .ring { animation: none; }
+  .home-extra > .page-section::after,
+  .home-extra .section-title,
+  .receipt,
+  .safety-card,
+  .stats-band li { animation: none !important; }
+}
