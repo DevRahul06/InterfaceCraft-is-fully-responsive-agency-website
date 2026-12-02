@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import {
   motion,
+  useInView,
   useAnimationFrame,
   useMotionValue,
   useReducedMotion,
@@ -26,6 +27,8 @@ type RowProps = { items: string[]; direction: 1 | -1; speed: number };
 /** One ticker row. Speeds up and can reverse with the page's scroll velocity. */
 const MarqueeRow = ({ items, direction, speed }: RowProps) => {
   const reduce = useReducedMotion();
+  const holder = useRef<HTMLDivElement>(null);
+  const visible = useInView(holder, { margin: "200px" });
   const baseX = useMotionValue(0);
   const { scrollY } = useScroll();
   const velocity = useVelocity(scrollY);
@@ -35,7 +38,7 @@ const MarqueeRow = ({ items, direction, speed }: RowProps) => {
   const x = useTransform(baseX, (value) => `${wrap(-50, 0, value)}%`);
 
   useAnimationFrame((_, delta) => {
-    if (reduce) return;
+    if (reduce || !visible) return;
     let move = heading.current * speed * (delta / 1000);
     if (boost.get() < 0) heading.current = (-direction) as 1 | -1;
     else if (boost.get() > 0) heading.current = direction;
@@ -44,7 +47,7 @@ const MarqueeRow = ({ items, direction, speed }: RowProps) => {
   });
 
   return (
-    <div className="marquee-row">
+    <div className="marquee-row" ref={holder}>
       <motion.div className="marquee-track" style={{ x }}>
         {[0, 1].map((copy) => (
           <ul key={copy} aria-hidden="true">

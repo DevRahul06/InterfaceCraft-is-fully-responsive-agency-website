@@ -91,8 +91,15 @@
   left: 4vw;
   bottom: calc(var(--road) - var(--w) * 0.088);
   width: var(--w);
+}
+/* The rocking lives on an inner element: framer-motion owns the wrapper's transform (scroll drift). */
+.car-body {
+  position: relative;
   animation: car-rock 0.85s ease-in-out infinite alternate;
   transform-origin: 50% 85%;
+  /* --lift is set from scroll speed: the nose rises a little as the car accelerates. */
+  rotate: calc(var(--lift, 0deg) * -1);
+  transition: rotate 0.25s ease-out;
 }
 @keyframes car-rock {
   from {

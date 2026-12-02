@@ -11,7 +11,9 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { companyLinks, exploreLinks, legalLinks, navLinks, site } from "../data/site";
 import { CookieBanner } from "./CookieBanner";
 import { CursorGlow } from "./CursorGlow";
+import { AnimationGovernor } from "./AnimationGovernor";
 import { Intro } from "./Intro";
+import { useLiteMotion } from "../hooks/useLiteMotion";
 import { SmoothScroll } from "./SmoothScroll";
 import { TrackRail } from "./TrackRail";
 import { Magnetic } from "./Magnetic";
@@ -37,11 +39,14 @@ const Brand = ({ small = false }: { small?: boolean }) => (
 
 const ScrollProgress = () => {
   const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
+  const lite = useLiteMotion();
+  // A spring costs JS work on every scroll frame; phones get the raw value.
+  const smooth = useSpring(scrollYProgress, {
     stiffness: 140,
     damping: 28,
     mass: 0.4,
   });
+  const scaleX = lite ? scrollYProgress : smooth;
   return (
     <motion.div
       className="scroll-progress"
@@ -246,6 +251,7 @@ export const Layout = () => {
       <a className="skip-link" href="#content">
         Skip to content
       </a>
+      <AnimationGovernor />
       <Intro />
       <PageWipe />
       <TrackRail />

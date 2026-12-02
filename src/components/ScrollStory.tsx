@@ -2,6 +2,7 @@ import { useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowRight, AudioLines, CalendarDays, Check, MessageCircle, Search, ShieldCheck } from "lucide-react";
+import { useLiteMotion } from "../hooks/useLiteMotion";
 import { Magnetic } from "./Magnetic";
 import { PhoneFrame, type PhoneScreenName } from "./PhoneMock";
 
@@ -94,7 +95,10 @@ export const ScrollStory = () => {
   });
 
   // The phone drifts and turns a little with the scroll itself, on top of the slide between steps.
-  const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 24, mass: 0.4 });
+  const lite = useLiteMotion();
+  const spring = useSpring(scrollYProgress, { stiffness: 120, damping: 24, mass: 0.4 });
+  // Phones already get smoothed scroll from the OS; a JS spring on top is extra work per frame.
+  const smooth = lite ? scrollYProgress : spring;
   const drift = useTransform(smooth, (v) => (reduce ? 0 : Math.sin(v * lastStep * Math.PI) * -22));
   const turn = useTransform(smooth, (v) => (reduce ? 0 : Math.sin(v * lastStep * Math.PI) * 10));
   const ghostY = useTransform(smooth, [0, 1], reduce ? [0, 0] : [120, -160]);

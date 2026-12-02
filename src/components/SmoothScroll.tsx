@@ -15,6 +15,7 @@ export const SmoothScroll = () => {
     const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.95 });
     lenisRef.current = lenis;
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
+    (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
 
     let frame = 0;
     const raf = (time: number) => {
@@ -39,6 +40,7 @@ export const SmoothScroll = () => {
       cancelAnimationFrame(frame);
       lenis.destroy();
       lenisRef.current = null;
+      delete (window as unknown as { __lenis?: Lenis }).__lenis;
       delete (window as unknown as { __lenis?: Lenis }).__lenis;
     };
   }, [reduce]);

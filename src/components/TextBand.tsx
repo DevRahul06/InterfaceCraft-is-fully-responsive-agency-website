@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import {
   motion,
+  useInView,
   useAnimationFrame,
   useMotionValue,
   useReducedMotion,
@@ -20,6 +21,8 @@ type TextBandProps = { text: string; direction?: 1 | -1; speed?: number; classNa
 /** A looping line of display text. Speeds up, and reverses, with scroll velocity. */
 export const TextBand = ({ text, direction = -1, speed = 4, className = "" }: TextBandProps) => {
   const reduce = useReducedMotion();
+  const holder = useRef<HTMLDivElement>(null);
+  const visible = useInView(holder, { margin: "200px" });
   const baseX = useMotionValue(0);
   const { scrollY } = useScroll();
   const velocity = useVelocity(scrollY);
@@ -29,7 +32,7 @@ export const TextBand = ({ text, direction = -1, speed = 4, className = "" }: Te
   const x = useTransform(baseX, (value) => `${wrap(-50, 0, value)}%`);
 
   useAnimationFrame((_, delta) => {
-    if (reduce) return;
+    if (reduce || !visible) return;
     let move = heading.current * speed * (delta / 1000);
     if (boost.get() < 0) heading.current = (-direction) as 1 | -1;
     else if (boost.get() > 0) heading.current = direction;
@@ -38,7 +41,7 @@ export const TextBand = ({ text, direction = -1, speed = 4, className = "" }: Te
   });
 
   return (
-    <div className={`text-band ${className}`} aria-hidden="true">
+    <div ref={holder} className={`text-band ${className}`} aria-hidden="true">
       <motion.div className="text-band-track" style={{ x }}>
         {[0, 1].map((copy) => (
           <span key={copy}>

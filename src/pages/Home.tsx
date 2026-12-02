@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
+import { useLiteMotion } from "../hooks/useLiteMotion";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { StoreBadges } from "../components/StoreBadges";
 import { HowItWorks } from "../components/HowItWorks";
@@ -22,7 +23,7 @@ import { Ribbons } from "../components/TextBand";
 import { PhoneFrame } from "../components/PhoneMock";
 import { ScrollStory } from "../components/ScrollStory";
 import { ArrowDown } from "lucide-react";
-import { MotionConfig, motion, type Variants } from "framer-motion";
+import { MotionConfig, motion, useMotionValue, useReducedMotion, useSpring, useTransform, type Variants } from "framer-motion";
 
 const phoneHeight = 574;
 const softEase = [0.22, 1, 0.36, 1] as const;
@@ -81,6 +82,26 @@ function AnimatedHeading({
 
 /** The phone in the hero: part of the hero itself (the scroll story below has its own). Sized by the .slot-hero rules. */
 function HeroPhone() {
+  const reduce = useReducedMotion();
+  const lite = useLiteMotion();
+  const px = useMotionValue(0);
+  const py = useMotionValue(0);
+  const sx = useSpring(px, { stiffness: 90, damping: 18, mass: 0.6 });
+  const sy = useSpring(py, { stiffness: 90, damping: 18, mass: 0.6 });
+  const rotateY = useTransform(sx, [-0.5, 0.5], [-12, 12]);
+  const rotateX = useTransform(sy, [-0.5, 0.5], [9, -9]);
+
+  // The phone turns toward the pointer on desktop; on touch it just floats.
+  useEffect(() => {
+    if (reduce || lite) return;
+    const move = (event: PointerEvent) => {
+      px.set(event.clientX / window.innerWidth - 0.5);
+      py.set(event.clientY / window.innerHeight - 0.5);
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => window.removeEventListener("pointermove", move);
+  }, [reduce, lite, px, py]);
+
   return (
     <div className="phone-slot slot-hero hero-phone" style={{ "--slot-scale": 1 } as CSSProperties}>
       <motion.div
@@ -89,7 +110,9 @@ function HeroPhone() {
         animate={{ opacity: 1, y: 0, rotate: -7 }}
         transition={{ duration: 1.1, delay: 0.5, ease: softEase }}
       >
-        <PhoneFrame screen="welcome" />
+        <motion.div className="hero-phone-tilt" style={reduce || lite ? undefined : { rotateX, rotateY, transformPerspective: 1100 }}>
+          <PhoneFrame screen="welcome" />
+        </motion.div>
       </motion.div>
     </div>
   );

@@ -10,6 +10,7 @@ import './livery.css'
 import './drive.css'
 import './story.css'
 import './motion.css'
+import './finish.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
