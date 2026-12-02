@@ -3,13 +3,15 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
-  Apple,
+  CalendarCheck,
+  Car,
   AudioLines,
   CalendarDays,
   Check,
-  Heart,
+  ShieldCheck,
+  Wrench,
   MessageCircle,
-  Play,
+  Phone,
   Search,
   Sparkles,
   Zap,
@@ -149,33 +151,33 @@ function Hero({ slot }: { slot: SlotConfig }) {
       </div>
       <div className="hero-copy section-copy">
         <span className="eyebrow">
-          <span className="eyebrow-dot" /> A FRESH FEELING ABOUT FINANCES
+          <span className="eyebrow-dot" /> PREMIUM AUTO SERVICE
         </span>
-        <AnimatedHeading as="h1" id="hero-title" className="hero-title" text="Money, made more human." />
+        <AnimatedHeading as="h1" id="hero-title" className="hero-title" text="Speed. Precision. Performance." />
         <motion.p className="reveal-copy" {...reveal(0)}>
-          See your money clearly, make everyday moves with confidence, and keep more room for what
-          matters to you.
+          From routine servicing to full diagnostics, Scuff keeps your car running at its best —
+          done right, done on time.
         </motion.p>
         <motion.div className="store-actions reveal-copy" {...reveal(1)}>
           <a className="store-button" href="#download">
-            <Apple size={18} />
+            <CalendarCheck size={18} />
             <span>
-              <small>Download on the</small>
-              <strong>App Store</strong>
+              <small>Reserve your slot</small>
+              <strong>Book Service</strong>
             </span>
             <ArrowUpRight size={14} />
           </a>
           <a className="store-button" href="#download">
-            <Play size={17} fill="currentColor" />
+            <Phone size={17} />
             <span>
-              <small>Get it on</small>
-              <strong>Google Play</strong>
+              <small>Talk to the workshop</small>
+              <strong>Contact Us</strong>
             </span>
             <ArrowUpRight size={14} />
           </a>
         </motion.div>
         <motion.a className="hero-scroll reveal-copy" href="#feature-1" {...reveal(2)}>
-          TAKE A LOOK AROUND <ArrowDown size={14} />
+          SEE WHAT WE DO <ArrowDown size={14} />
         </motion.a>
       </div>
       <PhoneSlot slot={slot} />
@@ -241,38 +243,38 @@ function FeatureThree({ slot }: { slot: SlotConfig }) {
     >
       <div className="third-heading section-copy">
         <span className="eyebrow">
-          <span className="eyebrow-dot" /> A CLEARER WAY TO BANK
+          <span className="eyebrow-dot" /> BUILT FOR EVERY DRIVE
         </span>
-        <AnimatedHeading id="feature-3-title" text="Made for real life." className="feature-title" />
+        <AnimatedHeading id="feature-3-title" text="Built for every drive." className="feature-title" />
         <motion.p className="reveal-copy" {...reveal(0)}>
-          Money is personal. Lifelogx brings the everyday essentials together in one calm, clear place—
-          so your choices feel like yours.
+          Your car is personal. Scuff brings expert care together in one place —
+          so every journey feels as good as the first.
         </motion.p>
       </div>
       <motion.div className="orbit-card orbit-card-one reveal-card" {...reveal(1)}>
         <span className="card-icon">
-          <Heart size={17} />
+          <ShieldCheck size={17} />
         </span>
-          <small>CLARITY</small>
-          <strong>Know where you stand</strong>
-          <span>Your accounts, together at a glance.</span>
+          <small>TRANSPARENCY</small>
+          <strong>Know what we do</strong>
+          <span>Clear quotes and honest advice, no surprises.</span>
       </motion.div>
       <motion.div className="orbit-card orbit-card-two reveal-card" {...reveal(2)}>
         <span className="card-icon">
           <CalendarDays size={17} />
         </span>
-          <small>FLEXIBILITY</small>
-          <strong>Move at your own pace</strong>
-          <span>Make a little progress, your way.</span>
+          <small>CONVENIENCE</small>
+          <strong>Service on your schedule</strong>
+          <span>Pick the date and time that suits you.</span>
       </motion.div>
       <PhoneSlot slot={slot} />
       <motion.div className="orbit-card orbit-card-three reveal-card" {...reveal(3)}>
         <span className="card-icon">
           <MessageCircle size={17} />
         </span>
-          <small>CONTROL</small>
-          <strong>Keep the details close</strong>
-          <span>See what’s changing as it happens.</span>
+          <small>UPDATES</small>
+          <strong>Stay in the loop</strong>
+          <span>Follow your car’s progress from drop-off to pickup.</span>
       </motion.div>
     </section>
   );
@@ -284,18 +286,18 @@ function CTA({ slot }: { slot: SlotConfig }) {
       <div className="cta-glow" aria-hidden="true" />
       <div className="cta-copy section-copy">
         <span className="eyebrow">
-          <span className="eyebrow-dot" /> A BETTER WAY TO BANK
+          <span className="eyebrow-dot" /> DRIVE BETTER · LIVE BOLDER
         </span>
-        <AnimatedHeading id="cta-title" text="Feel good about what’s next." className="cta-title" />
+        <AnimatedHeading id="cta-title" text="Ready for your next service?" className="cta-title" />
         <motion.p className="reveal-copy" {...reveal(0)}>
-          Get a clearer view of your everyday finances, and take your next step with confidence.
+          Book in minutes and let our technicians take care of the rest. Your car deserves a bolder kind of care.
         </motion.p>
         <motion.a
           className="cta-button reveal-copy"
-          href="mailto:hello@lifelogx.app?subject=Early%20access%20to%20Lifelogx"
+          href="mailto:hello@scuff.app?subject=Service%20booking%20request"
           {...reveal(1)}
         >
-          Get early access <ArrowRight size={17} />
+          Book a service <ArrowRight size={17} />
         </motion.a>
       </div>
       <PhoneSlot slot={slot} />
@@ -316,11 +318,11 @@ function PhoneScreenContent({ screen }: { screen: PhoneScreenName }) {
       </div>
       {screen === "welcome" && (
         <div className="screen-ui welcome-ui">
-          <span className="screen-kicker">YOUR LIFE, IN GOOD COMPANY</span>
+          <span className="screen-kicker">SCUFF AUTO SERVICE</span>
           <h2>
-            New faces
+            Drive better.
             <br />
-            <em>go here.</em>
+            <em>Live bolder.</em>
           </h2>
           <div className="welcome-photo">
             <div className="photo-sun" />
@@ -336,89 +338,89 @@ function PhoneScreenContent({ screen }: { screen: PhoneScreenName }) {
       )}
       {screen === "dashboard" && (
         <div className="screen-ui dashboard-ui">
-          <span className="screen-kicker">MONDAY, OCTOBER 14</span>
+          <span className="screen-kicker">NEXT SERVICE</span>
           <h2>
-            Good morning,
+            Your car,
             <br />
-            <em>Alex.</em>
+            <em>ready.</em>
           </h2>
           <div className="screen-memory">
             <span className="screen-icon">
               <AudioLines size={15} />
             </span>
-            <small>JUST SAVED · 0:08</small>
-            <p>“Maya loves that little orange wine bar in Brooklyn.”</p>
+            <small>BOOKED · THURSDAY</small>
+            <p>“Oil change and full inspection, 10:30 AM.”</p>
           </div>
           <div className="screen-gentle">
             <Sparkles size={14} />
-            <span>I’ll remember this for you</span>
+            <span>We’ll remind you before your visit</span>
           </div>
           <div className="screen-action">
             <AudioLines size={20} />
           </div>
-          <div className="screen-hint">TAP TO TELL ME ANYTHING</div>
+          <div className="screen-hint">TAP TO BOOK A SERVICE</div>
         </div>
       )}
       {screen === "transfer" && (
         <div className="screen-ui transfer-ui">
-          <span className="screen-kicker">YOUR MEMORY, AT YOUR SERVICE</span>
+          <span className="screen-kicker">OUR SERVICES</span>
           <h2>
-            Where was
+            What does
             <br />
-            that <em>wine bar?</em>
+            my car <em>need?</em>
           </h2>
           <div className="screen-search">
             <Search size={13} />
-            <span>Where was that wine bar?</span>
+            <span>Brake noise, oil change…</span>
           </div>
           <div className="screen-answer">
             <span className="answer-kicker">
-              <Sparkles size={11} /> I FOUND IT
+              <Sparkles size={11} /> RECOMMENDED
             </span>
             <p>
-              It was <strong>June Wine Bar</strong> in Williamsburg. Maya loves the orange wine there.
+              A <strong>full service</strong> covers oil, filters, brakes and a complete safety check.
             </p>
             <div className="answer-footer">
-              <span className="tiny-avatar">M</span> From your chat with Maya <ArrowRight size={11} />
+              <span className="tiny-avatar">S</span> From the Scuff workshop <ArrowRight size={11} />
             </div>
           </div>
           <div className="screen-memory-row">
             <span>
-              <Heart size={13} />
+              <Wrench size={13} />
             </span>
             <div>
-              <strong>Maya’s birthday</strong>
-              <small>Tuesday · Loves dahlias</small>
+              <strong>Oil change</strong>
+              <small>Every 10,000 km</small>
             </div>
           </div>
           <div className="screen-memory-row">
             <span>
-              <CalendarDays size={13} />
+              <Car size={13} />
             </span>
             <div>
-              <strong>Brooklyn dinner</strong>
-              <small>Saved last Thursday</small>
+              <strong>Brake check</strong>
+              <small>Safety first</small>
             </div>
           </div>
         </div>
       )}
       {screen === "success" && (
         <div className="screen-ui success-ui">
-          <span className="screen-kicker">A LITTLE MORE IN SYNC</span>
+          <span className="screen-kicker">BOOKING CONFIRMED</span>
           <div className="success-check">
             <Check size={30} />
           </div>
           <h2>
-            It’s all
+            You’re all
             <br />
-            <em>connected.</em>
+            <em>set.</em>
           </h2>
-          <p>June Wine Bar is already saved as Maya’s favorite.</p>
+          <p>Your slot is reserved. We’ll take great care of your car.</p>
           <div className="success-link">
-            <span className="tiny-avatar">M</span>
+            <span className="tiny-avatar">S</span>
             <div>
-              <strong>Dinner with Maya</strong>
-              <small>Thursday · 6:30 PM</small>
+              <strong>Full service</strong>
+              <small>Thursday · 10:30 AM</small>
             </div>
             <ArrowRight size={13} />
           </div>
@@ -652,24 +654,22 @@ function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="lifelogx-site" ref={mainRef}>
+      <main className="scuff-site" ref={mainRef}>
         <header className="site-nav">
           <a className="brand" href="#top">
-            <span className="brand-mark">
-              <Sparkles size={17} />
-            </span>
-            Lifelogx
+            <img className="brand-logo" src="/scuff-logo.webp" alt="" width={40} height={40} />
+            Scuff
           </a>
           <nav>
             <a href="#top">Home</a>
             <a href="#feature-1">Features</a>
             <a href="#feature-3">About</a>
             <a href="#download">
-              Get started <ArrowUpRight size={13} />
+              Book now <ArrowUpRight size={13} />
             </a>
           </nav>
           <a className="nav-pill" href="#download">
-            Get started <ArrowUpRight size={13} />
+            Book now <ArrowUpRight size={13} />
           </a>
         </header>
 
@@ -681,33 +681,31 @@ function App() {
           number="1"
           align="left"
           icon="audio"
-          eyebrow="A CLEARER PICTURE"
-          title="Your money, all in one place."
-          body="See your balances, spending, and what’s coming next at a glance—without digging through accounts."
-          proof="Everything together, at a glance"
+          eyebrow="PRECISION DIAGNOSTICS"
+          title="Every check, done to the detail."
+          body="From oil changes to full diagnostics, we inspect, service and test your car with precision so nothing is missed."
+          proof="Thorough inspection on every visit"
         />
         <FeatureSection
           slot={phoneStops[2]}
           number="2"
           align="right"
           icon="search"
-          eyebrow="MADE FOR EVERYDAY"
-          title="Move money with less fuss."
-          body="Pay someone, split a bill, or move money between accounts in a few clear, considered steps."
-          proof="Everyday payments, made simple"
+          eyebrow="MADE FOR YOUR SCHEDULE"
+          title="Book service with less fuss."
+          body="Choose your service, pick a date and time, and drop off your car. A few clear steps, then we take over."
+          proof="Easy online booking"
         />
         <FeatureThree slot={phoneStops[3]} />
         <CTA slot={phoneStops[4]} />
 
         <footer className="site-footer">
           <a className="brand" href="#top">
-            <span className="brand-mark">
-              <Sparkles size={15} />
-            </span>
-            Lifelogx
+            <img className="brand-logo" src="/scuff-logo.webp" alt="" width={40} height={40} />
+            Scuff
           </a>
-          <span>MORE CLARITY. MORE ROOM FOR LIFE.</span>
-          <span>© 2026 LIFELOGX</span>
+          <span>MORE THAN A COLOR. A MINDSET.</span>
+          <span>© 2026 SCUFF AUTO SERVICE</span>
         </footer>
       </main>
     </MotionConfig>
